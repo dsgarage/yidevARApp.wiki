@@ -1,0 +1,88 @@
+digraph ydevARApp {
+    rankdir=TB;
+    node [shape=box, style="rounded,filled", fontname="Helvetica"];
+    edge [fontname="Helvetica"];
+    
+    // Colors
+    node [fillcolor="#E3F2FD"];
+    
+    // UI Layer
+    subgraph cluster_ui {
+        label="UI Layer";
+        style="rounded";
+        bgcolor="#BBDEFB";
+        
+        ContentView [label="ContentView\n(メインUI)", fillcolor="#90CAF9"];
+        ConnectionStatusView [label="ConnectionStatusView\n(接続状態)"];
+        ObjectPaletteView [label="ObjectPaletteView\n(オブジェクト選択)"];
+        ShutterButtonView [label="ShutterButtonView\n(写真撮影)"];
+    }
+    
+    // AR Container
+    subgraph cluster_arcontainer {
+        label="AR Container";
+        style="rounded";
+        bgcolor="#C8E6C9";
+        
+        ARViewContainer [label="ARViewContainer\n(UIViewRepresentable)", fillcolor="#81C784"];
+        ARView [label="ARView\n(RealityKit)"];
+        Coordinator [label="Coordinator\n(ARSessionDelegate)"];
+    }
+    
+    // AR Managers
+    subgraph cluster_ar {
+        label="AR Managers";
+        style="rounded";
+        bgcolor="#FFF9C4";
+        
+        PlaneDetectionManager [label="PlaneDetectionManager\n(平面検知)", fillcolor="#FFF176"];
+        SpatialRecognitionManager [label="SpatialRecognitionManager\n(空間認識)"];
+        SpatialSharingManager [label="SpatialSharingManager\n(空間共有)", fillcolor="#FFF176"];
+        AvatarManager [label="AvatarManager\n(アバター管理)"];
+        ObjectPlacementManager [label="ObjectPlacementManager\n(オブジェクト配置)", fillcolor="#FFF176"];
+        OcclusionManager [label="OcclusionManager\n(オクルージョン)"];
+        ObjectDetectionManager [label="ObjectDetectionManager\n(オブジェクト検知)"];
+    }
+    
+    // Networking
+    subgraph cluster_network {
+        label="Networking";
+        style="rounded";
+        bgcolor="#FFCCBC";
+        
+        MultipeerManager [label="MultipeerManager\n(P2P通信)", fillcolor="#FF8A65"];
+    }
+    
+    // Models
+    subgraph cluster_models {
+        label="Models";
+        style="rounded";
+        bgcolor="#E1BEE7";
+        
+        ParticipantInfo [label="ParticipantInfo"];
+        SharedObject [label="SharedObject"];
+    }
+    
+    // Connections
+    ContentView -> ARViewContainer;
+    ContentView -> ConnectionStatusView;
+    ContentView -> ObjectPaletteView;
+    ContentView -> ShutterButtonView;
+    
+    ARViewContainer -> ARView;
+    ARViewContainer -> Coordinator;
+    
+    Coordinator -> PlaneDetectionManager;
+    Coordinator -> SpatialRecognitionManager;
+    Coordinator -> SpatialSharingManager;
+    Coordinator -> ObjectPlacementManager;
+    Coordinator -> OcclusionManager;
+    Coordinator -> ObjectDetectionManager;
+    
+    SpatialSharingManager -> MultipeerManager [label="協調データ"];
+    AvatarManager -> MultipeerManager [label="位置情報"];
+    ObjectPlacementManager -> MultipeerManager [label="配置情報"];
+    
+    AvatarManager -> ParticipantInfo [style=dashed];
+    ObjectPlacementManager -> SharedObject [style=dashed];
+}
